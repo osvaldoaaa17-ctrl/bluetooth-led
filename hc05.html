@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HC-05 Web Bluetooth</title>
+</head>
+<body>
+    <h1>Probar HC-05 sin Arduino</h1>
+    <p>Estado: <span id="estado">Desconectado</span></p>
+    <button onclick="conectar()">Conectar HC-05</button>
+    <button onclick="desconectar()">Desconectar</button>
+
+    <script>
+        let dispositivo = null;
+        let servidor = null;
+
+        async function conectar() {
+            try {
+                dispositivo = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['00001101-0000-1000-8000-00805f9b34fb']
+                });
+                
+                servidor = await dispositivo.gatt.connect();
+                document.getElementById('estado').innerText = 'Conectado ✅ (LED parpadea lento)';
+                console.log('Conectado al HC-05');
+                
+                dispositivo.addEventListener('gattserverdisconnected', () => {
+                    document.getElementById('estado').innerText = 'Desconectado (LED parpadea rápido)';
+                });
+                
+            } catch (error) {
+                document.getElementById('estado').innerText = 'Error: ' + error;
+                console.log('Error:', error);
+            }
+        }
+
+        function desconectar() {
+            if (dispositivo && dispositivo.gatt.connected) {
+                dispositivo.gatt.disconnect();
+                document.getElementById('estado').innerText = 'Desconectado (LED parpadea rápido)';
+            }
+        }
+    </script>
+</body>
+</html>
